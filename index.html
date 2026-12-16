@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pocket Wombat</title>
+<meta name="theme-color" content="#d9512c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wombat">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4e4c4,#1f120d);--ink:light-dark(#2a160e,#f6e6cc);--shell:#d9512c;--shell2:#a83819;--acc:#ffc928;--lcd:#aebd8c;--lcdi:#22301a;--card:light-dark(#fff6e3,#2d1b13);--line:light-dark(#e2c99c,#4a2d1f);--mut:light-dark(#7a5a44,#c2a07f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:800;background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--shell);font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1240px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start}.left{position:sticky;top:16px}}
+header.top h1{font-size:clamp(32px,6vw,48px);color:var(--shell)}
+header.top p{margin:4px 0 0;color:var(--mut);font-weight:700}
+.egg{margin:14px auto 0;width:min(100%,380px);aspect-ratio:.82;background:radial-gradient(circle at 30% 22%,#f07a4c,var(--shell) 45%,var(--shell2));border-radius:50% 50% 46% 46%/58% 58% 42% 42%;padding:15% 11% 0;box-shadow:inset -14px -20px 0 rgba(0,0,0,.14),0 18px 0 -6px rgba(0,0,0,.18);position:relative}
+.egg::before{content:"";position:absolute;top:5%;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--bg);box-shadow:inset 2px 2px 0 rgba(0,0,0,.25)}
+.bezel{background:#3b1d12;border-radius:22px;padding:12px;box-shadow:inset 0 4px 0 rgba(0,0,0,.4)}
+.lcd{background:var(--lcd);border-radius:10px;aspect-ratio:1.15;position:relative;overflow:hidden;color:var(--lcdi);background-image:linear-gradient(rgba(34,48,26,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(34,48,26,.06) 1px,transparent 1px);background-size:6px 6px}
+.icons{display:flex;justify-content:space-between;padding:6px 10px 0;font:800 13px Nunito}
+.icons span{opacity:.25}.icons span.on{opacity:1}
+#pet{position:absolute;left:50%;bottom:9%;width:56%;margin-left:-28%;animation:wander 9s ease-in-out infinite}
+@keyframes wander{0%,100%{transform:translateX(-22%)}50%{transform:translateX(22%)}}
+#pet svg{width:100%;display:block;animation:bob 1.2s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-4%)}}
+.asleep #pet,.asleep #pet svg{animation:none}
+.mouth{transform-origin:100px 118px;transform-box:view-box}
+.talking .mouth{animation:yap .18s steps(2) infinite}
+@keyframes yap{50%{transform:scaleY(2.3)}}
+.e-open,.e-closed,.m-happy,.m-cranky,.m-sad,.zz{display:none}
+.e-open{display:inline}
+.asleep .e-open{display:none}.asleep .e-closed,.asleep .zz{display:inline}
+.f-happy .m-happy,.f-cheeky .m-happy,.f-sleepy .m-sad{display:inline}
+.f-cranky .m-cranky,.f-hungry .m-cranky,.f-sad .m-sad{display:inline}
+.zz{animation:float 2s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+#lcdmsg{position:absolute;left:8px;right:8px;top:30px;text-align:center;font:800 14px/1.2 Nunito;min-height:18px}
+.btns{display:flex;justify-content:center;gap:7%;margin:7% 0 0}
+.rb{width:56px;height:56px;border-radius:50%;padding:0;background:var(--acc);color:#3b1d12;box-shadow:0 5px 0 #b8860b;font-size:13px;line-height:1.05}
+.rb:active{transform:translateY(4px);box-shadow:0 1px 0 #b8860b}
+.rb.on{background:#fff;animation:pulse 1s infinite}
+.rbl{display:flex;justify-content:center;gap:7%;margin-top:6px;font:800 12px Nunito;color:#fff4dd}
+.rbl span{width:56px;text-align:center}
+.stats{display:grid;gap:8px;margin:22px auto 0;width:min(100%,380px)}
+.stat{display:grid;grid-template-columns:6.2em minmax(0,1fr) 2.5em;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.bar{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--shell);transition:width .6s}
+.stat b{text-align:end;font-variant-numeric:tabular-nums}
+.meta{text-align:center;color:var(--mut);font-weight:700;margin:10px 0 0;font-size:14px}
+.right{display:grid;gap:22px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px}
+.card h2{font-size:24px;margin-bottom:10px;color:var(--shell)}
+#log{height:min(50vh,460px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.pet{background:var(--shell);color:#fff7e8;border-bottom-left-radius:4px;align-self:flex-start}
+.msg.me{background:var(--line);border-bottom-right-radius:4px;align-self:flex-end}
+.msg.sys{align-self:center;background:none;color:var(--mut);font-size:14px;font-weight:700;text-align:center;padding:2px}
+.msg.think{font-style:italic}
+form.say{display:flex;gap:8px;margin-top:12px}
+form.say input{flex:1;border:2px solid var(--line);border-radius:14px;padding:0 14px;min-height:48px;background:var(--bg);color:var(--ink)}
+#live{min-height:22px;color:var(--mut);font-weight:700;font-size:14px;margin-top:6px}
+.mic{background:var(--shell);color:#fff}
+.mic.on{background:var(--acc);color:#3b1d12;animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.06)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.chips span{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:3px 11px;font-weight:700;font-size:14px}
+.brain h3{margin:12px 0 2px;font-size:15px}
+.lvl{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.lvl strong{font:400 40px "Bowlby One",Impact;color:var(--shell)}
+#diary{margin:4px 0 0;padding-left:18px}#diary li{margin:4px 0}
+.note{color:var(--mut);font-size:14px;margin:8px 0 0}
+.set{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.set label{display:grid;gap:4px;font-weight:800;font-size:14px}
+.set input,.set select{border:2px solid var(--line);border-radius:12px;min-height:46px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
+.seg{display:flex;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.seg button{flex:1;border-radius:0;background:transparent;color:var(--ink);padding:0 8px}
+.seg button[aria-pressed=true]{background:var(--shell);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.danger{background:#8f1d0b;color:#fff}
+.bp{display:none;margin-top:12px;padding:14px;border-radius:16px;background:var(--bg);border:2px dashed var(--line)}
+.bp.show{display:block}
+.bp p{margin:0 0 10px;font-size:14px}
+progress{width:100%;height:14px;accent-color:var(--shell)}
+#confirm{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="left">
+<header class="top"><h1 id="title">Bazza</h1><p id="sub">your pocket wombat</p></header>
+<div class="egg">
+<div class="bezel"><div class="lcd f-happy" id="lcd">
+<div class="icons"><span id="i-food">PIE</span><span id="i-play">SULK</span><span id="i-sleep">ZZZ</span><span id="i-brain">BRAIN</span></div>
+<div id="lcdmsg"></div>
+<div id="pet"><svg viewBox="0 0 200 160" aria-label="Wombat">
+<g fill="#22301a"><ellipse cx="100" cy="102" rx="78" ry="52"/><ellipse cx="58" cy="46" rx="14" ry="18"/><ellipse cx="142" cy="46" rx="14" ry="18"/><rect x="34" y="138" width="30" height="18" rx="7"/><rect x="136" y="138" width="30" height="18" rx="7"/></g>
+<g fill="#aebd8c"><ellipse cx="58" cy="48" rx="6" ry="9"/><ellipse cx="142" cy="48" rx="6" ry="9"/><ellipse cx="100" cy="88" rx="58" ry="44"/></g>
+<g fill="#22301a">
+<g class="e-open"><circle cx="76" cy="80" r="8"/><circle cx="124" cy="80" r="8"/><circle cx="79" cy="77" r="2.5" fill="#aebd8c"/><circle cx="127" cy="77" r="2.5" fill="#aebd8c"/></g>
+<g class="e-closed"><rect x="66" y="80" width="20" height="4" rx="2"/><rect x="114" y="80" width="20" height="4" rx="2"/></g>
+<ellipse cx="100" cy="100" rx="22" ry="14"/><circle cx="92" cy="98" r="3" fill="#aebd8c"/><circle cx="108" cy="98" r="3" fill="#aebd8c"/></g>
+<g class="mouth" fill="none" stroke="#22301a" stroke-width="5" stroke-linecap="round"><path class="m-happy" d="M84 118 Q100 130 116 118"/><path class="m-cranky" d="M84 122 L116 118"/><path class="m-sad" d="M86 126 Q100 114 114 126"/></g>
+<g class="zz" fill="#22301a" font-family="Bowlby One,Impact" font-size="22"><text x="160" y="30">Z</text><text x="178" y="14" font-size="15">z</text></g>
+</svg></div>
+</div></div>
+<div class="btns"><button class="rb" id="bFeed">Feed</button><button class="rb" id="bTalk" aria-label="Talk with the microphone">Talk</button><button class="rb" id="bSleep">Sleep</button></div>
+<div class="rbl"><span id="lFeed">meat pie</span><span id="lTalk">hold a yarn</span><span id="lSleep">kip time</span></div>
+</div>
+<div class="stats">
+<div class="stat"><span>Tucker</span><div class="bar"><i id="s-tucker"></i></div><b id="n-tucker"></b></div>
+<div class="stat"><span>Mood</span><div class="bar"><i id="s-mood"></i></div><b id="n-mood"></b></div>
+<div class="stat"><span>Energy</span><div class="bar"><i id="s-energy"></i></div><b id="n-energy"></b></div>
+</div>
+<p class="meta" id="meta"></p>
+<p class="meta" id="snd" aria-live="polite"></p>
+</div>
+
+<div class="right">
+<section class="card">
+<h2>Have a yarn</h2>
+<div id="log" aria-live="polite"></div>
+<div id="live"></div>
+<form class="say" id="say"><button type="button" class="mic" id="mic">🎙 Talk</button><input id="txt" autocomplete="off" placeholder="Say something to it…" aria-label="Message"><button>Send</button></form>
+</section>
+
+<section class="card brain">
+<h2>Its brain</h2>
+<div class="lvl"><strong id="lv">1</strong><span>brain level · every few chats it rewrites its own personality from what you talk about</span></div>
+<h3>Personality</h3><div class="chips" id="traits"></div>
+<h3>Catchphrases</h3><div class="chips" id="phr"></div>
+<h3>Hot takes</h3><div class="chips" id="ops"></div>
+<h3>What it reckons about you</h3><div class="chips" id="own"></div>
+<h3>Diary</h3><ol id="diary" reversed></ol>
+</section>
+
+<section class="card" id="settings">
+<h2>Brain settings</h2>
+<div class="seg" id="brainSeg" role="group" aria-label="Which brain">
+<button type="button" data-b="gemini" aria-pressed="true">Gemini</button><button type="button" data-b="groq" aria-pressed="false">Llama online</button><button type="button" data-b="local" aria-pressed="false">Llama offline</button>
+</div>
+<div class="bp" id="bp-gemini">
+<p>Google's free tier. Smartest of the three, with plenty of free chats a day. Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (sign in with Google, tap Create API key, copy it).</p>
+<div class="set"><label for="gKey">Gemini key<input id="gKey" type="password" autocomplete="off" placeholder="Paste key here"></label>
+<label for="gModel">Model<select id="gModel"><option value="gemini-flash-latest">gemini-flash-latest</option><option value="gemini-flash-lite-latest">gemini-flash-lite-latest (more free chats)</option></select></label></div>
+</div>
+<div class="bp" id="bp-groq">
+<p>Meta's Llama, run by Groq. Very fast, free with daily limits, no card needed. Get a key at <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> (sign up, Create API Key, copy it).</p>
+<div class="set"><label for="qKey">Groq key<input id="qKey" type="password" autocomplete="off" placeholder="Paste key here"></label>
+<label for="qModel">Model<select id="qModel"><option value="llama-3.3-70b-versatile">Llama 3.3 70B (smartest)</option><option value="llama-3.1-8b-instant">Llama 3.1 8B (more free chats)</option><option value="meta-llama/llama-4-scout-17b-16e-instruct">Llama 4 Scout</option></select></label></div>
+</div>
+<div class="bp" id="bp-local">
+<p>Llama runs on your phone itself: free forever, no account, works offline, private. It's a one-time download over wifi, needs a recent phone, and it's slower and dumber than the online ones.</p>
+<div class="set"><label for="lModel">Model<select id="lModel"><option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B (about 0.9 GB, most phones)</option><option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B (about 2 GB, newer phones, smarter)</option></select></label></div>
+<div class="row"><button type="button" id="lLoad">Download / load offline brain</button></div>
+<progress id="lProg" max="1" value="0" hidden></progress><p class="note" id="lNote"></p>
+</div>
+<p class="note">Keys are stored only on this phone, never sent anywhere except to the company whose key it is.</p>
+</section>
+
+<section class="card">
+<h2>Voice and pet</h2>
+<div class="set">
+<label>Voice<div class="seg" id="gender"><button type="button" data-g="female" aria-pressed="false">Sheila</button><button type="button" data-g="male" aria-pressed="true">Bloke</button></div></label>
+<label for="vsel">Which voice<select id="vsel"><option value="">Auto (best Aussie voice)</option></select></label>
+<label for="rate">Talking speed<input id="rate" type="range" min="0.7" max="1.4" step="0.05" value="1.05"></label>
+<label for="pitch">Voice pitch<input id="pitch" type="range" min="0.5" max="1.6" step="0.05" value="1"></label>
+<label for="pname">Pet's name<input id="pname" maxlength="20"></label>
+<label for="oname">Your name<input id="oname" maxlength="30" placeholder="So it can roast you properly"></label>
+</div>
+<div class="row">
+<label style="display:flex;gap:8px;align-items:center;font-weight:800"><input type="checkbox" id="muse" checked style="width:22px;height:22px"> Thinks out loud on its own</label>
+<label style="display:flex;gap:8px;align-items:center;font-weight:800"><input type="checkbox" id="mute" style="width:22px;height:22px"> Mute</label>
+<button type="button" class="ghost" id="test">Test voice</button>
+</div>
+<p class="note" id="vnote"></p>
+<div class="row">
+<button type="button" class="ghost" id="exp">Save backup</button>
+<label class="ghost" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:14px;font-weight:800;cursor:pointer">Load backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
+<button type="button" class="ghost" id="reset">Start over</button>
+<span id="confirm">Wipe its whole personality? <button type="button" class="danger" id="yes">Yeah, wipe it</button> <button type="button" class="ghost" id="no">Nah</button></span>
+</div>
+</section>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=v=>Math.max(0,Math.min(100,v));
+const FOODS=[["meat pie","a hot meat pie with sauce",30],["snag","a snag in bread with onions",25],["lamington","a lamington",18],["Vegemite toast","Vegemite on toast",20],["tinnie","a cold tinnie (it's a cartoon wombat, relax)",8]];
+const fresh=()=>({v:1,born:Date.now(),last:Date.now(),name:"",gender:"male",voice:"",rate:1.05,pitch:1,mute:false,muse:true,owner:"",
+ brain:"gemini",gKey:"",gModel:"gemini-flash-latest",qKey:"",qModel:"llama-3.3-70b-versatile",lModel:"Llama-3.2-1B-Instruct-q4f16_1-MLC",
+ st:{tucker:70,mood:70,energy:80},asleep:false,food:0,level:1,chats:0,
+ p:{traits:["cheeky","lazy as a wet weekend","reckons it's tougher than it is"],catchphrases:["Strewth"],opinions:["Meat pies are the peak of civilisation"],aboutOwner:[],diary:[]},
+ log:[]});
+let S=fresh(),busy=false,listening=false,heard="",lastAct=Date.now(),museCount=0,unlocked=false,voices=[],rec=null,engine=null,engineLoading=null,engineId="";
+const KEY="pocketWombat";
+
+/* ---------- storage ---------- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function merge(o){if(!o||typeof o!=="object")return;const f=fresh();S=Object.assign(f,o);S.st=Object.assign(f.st,o.st||{});S.p=Object.assign(f.p,o.p||{});if(!Array.isArray(S.log))S.log=[]}
+try{merge(JSON.parse(localStorage.getItem(KEY)||"null"))}catch(e){}
+
+/* ---------- time ---------- */
+function decay(){const now=Date.now(),h=Math.min((now-S.last)/36e5,72);S.last=now;if(h<=0)return;const s=S.st;s.tucker=clamp(s.tucker-7*h);
+ if(S.asleep){s.energy=clamp(s.energy+22*h);if(s.energy>=100&&h>0.5)S.asleep=false}else s.energy=clamp(s.energy-5*h);
+ s.mood=clamp(s.mood-(s.tucker<25?7:3)*h)}
+function face(){const s=S.st;if(S.asleep)return"sleepy";if(s.tucker<25)return"hungry";if(s.mood<30)return"sad";if(s.energy<20)return"sleepy";if(s.mood<50)return"cranky";return S._mood||"happy"}
+function ageTxt(){const d=Math.floor((Date.now()-S.born)/864e5);return d<1?"hatched today":d+" day"+(d>1?"s":"")+" old"}
+function petName(){return S.name||(S.gender==="female"?"Shazza":"Bazza")}
+
+/* ---------- render ---------- */
+function render(){const s=S.st;for(const k of["tucker","mood","energy"]){$("s-"+k).style.width=s[k]+"%";$("n-"+k).textContent=Math.round(s[k])}
+ const l=$("lcd");l.className="lcd f-"+face()+(S.asleep?" asleep":"")+(l.classList.contains("talking")?" talking":"");
+ $("title").textContent=petName();$("sub").textContent="your pocket wombat · "+ageTxt();
+ $("i-food").classList.toggle("on",s.tucker<30);$("i-play").classList.toggle("on",s.mood<40);$("i-sleep").classList.toggle("on",S.asleep||s.energy<20);$("i-brain").classList.toggle("on",busy);
+ $("lFeed").textContent=FOODS[S.food][0];$("bSleep").textContent=S.asleep?"Wake":"Sleep";$("lSleep").textContent=S.asleep?"wake it up":"kip time";
+ const bn={gemini:"Gemini",groq:"Llama online",local:"Llama offline"}[S.brain];
+ $("meta").textContent="Brain level "+S.level+" · "+S.chats+" things you've said · running on "+bn;$("lv").textContent=S.level;
+ const chips=(id,a)=>$(id).replaceChildren(...(a.length?a:["nothing yet"]).map(t=>{const x=document.createElement("span");x.textContent=t;return x}));
+ chips("traits",S.p.traits);chips("phr",S.p.catchphrases);chips("ops",S.p.opinions);chips("own",S.p.aboutOwner);
+ const dl=S.p.diary.length?S.p.diary.slice().reverse():["Nothing written yet. Have a few yarns and it'll start keeping one."];
+ $("diary").replaceChildren(...dl.map(d=>{const li=document.createElement("li");li.textContent=d;return li}));
+ for(const b of $("gender").children)b.setAttribute("aria-pressed",b.dataset.g===S.gender);
+ for(const b of $("brainSeg").children)b.setAttribute("aria-pressed",b.dataset.b===S.brain);
+ for(const k of["gemini","groq","local"])$("bp-"+k).classList.toggle("show",S.brain===k);
+ $("pname").placeholder=S.gender==="female"?"Shazza":"Bazza"}
+function addMsg(who,text,cls=""){const d=document.createElement("div");d.className="msg "+who+(cls?" "+cls:"");d.textContent=text;$("log").append(d);$("log").scrollTop=1e9}
+function lcd(t){$("lcdmsg").textContent=t}
+function sndNote(t){$("snd").textContent=t}
+
+/* ---------- voice out ---------- */
+function loadVoices(){if(!("speechSynthesis" in window))return;voices=speechSynthesis.getVoices();const sel=$("vsel");
+ const en=voices.filter(v=>/^en/i.test(v.lang)).sort((a,b)=>(/AU/i.test(b.lang)-/AU/i.test(a.lang))||a.name.localeCompare(b.name));
+ sel.replaceChildren(new Option("Auto (best Aussie voice)",""),...en.map(v=>new Option((/AU/i.test(v.lang)?"🇦🇺 ":"")+v.name+" ("+v.lang+")",v.name)));sel.value=S.voice;
+ const au=voices.filter(v=>/en[-_]AU/i.test(v.lang));
+ $("vnote").textContent=au.length?"Found "+au.length+" Australian voice"+(au.length>1?"s":"")+" on this phone. If Auto picks the wrong one, choose it from the list, and use pitch to make it sound more bloke or sheila.":"No Australian voice on this device yet. iPhone: Settings › Accessibility › Spoken Content › Voices › English › English (Australia), download Karen or Lee. Android: Settings › Text-to-speech › Google › Install voice data › English (Australia). Then reopen the app."}
+const FEM=/karen|catherine|matilda|female|woman|samantha|serena|kate|tessa|aud|auc|-f-/i,MAL=/\blee\b|gordon|james|male|daniel|arthur|aub|aue|-m-/i;
+function pickVoice(){if(!voices.length)return{v:null,known:false};if(S.voice){const v=voices.find(x=>x.name===S.voice);if(v)return{v,known:true}}
+ const au=voices.filter(v=>/en[-_]AU/i.test(v.lang)),pool=au.length?au:voices.filter(v=>/en[-_]GB/i.test(v.lang)).concat(voices.filter(v=>/^en/i.test(v.lang)));
+ const re=S.gender==="female"?FEM:MAL,hit=pool.find(v=>re.test(v.name));return hit?{v:hit,known:true}:{v:pool[0]||null,known:false}}
+function talking(on){$("lcd").classList.toggle("talking",on)}
+function speak(text){text=String(text).replace(/[*_#`~]/g,"").replace(/\p{Extended_Pictographic}/gu,"").trim();
+ if(!text||S.mute||!("speechSynthesis" in window))return Promise.resolve();
+ return new Promise(res=>{let started=false,done=false;const fin=()=>{if(done)return;done=true;talking(false);res()};
+  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}
+  const u=new SpeechSynthesisUtterance(text),{v,known}=pickVoice();if(v)u.voice=v;u.lang=v?v.lang:"en-AU";u.rate=S.rate;u.volume=1;
+  u.pitch=Math.max(0,Math.min(2,(known?1:(S.gender==="female"?1.25:0.75))*S.pitch));
+  u.onstart=()=>{started=true;sndNote("");talking(true)};u.onend=fin;
+  u.onerror=e=>{if(!started)sndNote("🔇 Voice didn't play ("+(e.error||"blocked")+"). Tap Test voice, and check your phone isn't on silent.");fin()};
+  setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){fin()}},60);
+  setTimeout(()=>{if(!started&&!done)sndNote("🔇 Voice didn't start. Tap Test voice, and check your phone isn't on silent.")},3000);
+  setTimeout(fin,40000)})}
+function unlock(){if(unlocked)return;unlocked=true;try{speechSynthesis.getVoices();speechSynthesis.speak(new SpeechSynthesisUtterance(""))}catch(e){}}
+
+/* ---------- brains ---------- */
+const CATS=["HARM_CATEGORY_HARASSMENT","HARM_CATEGORY_HATE_SPEECH","HARM_CATEGORY_SEXUALLY_EXPLICIT","HARM_CATEGORY_DANGEROUS_CONTENT"];
+function webgpuNote(){return "This phone or browser can't run the offline brain (it needs WebGPU: recent Chrome on Android, or iOS 26+ Safari). Use Gemini or Llama online instead."}
+async function loadLocal(){const want=S.lModel;if(engine&&engineId===want)return engine;if(engineLoading)return engineLoading;
+ if(!navigator.gpu)throw{code:"nogpu"};
+ engineLoading=(async()=>{$("lProg").hidden=false;$("lNote").textContent="Starting up…";lcd("loading brain");
+  const webllm=await import("https://esm.run/@mlc-ai/web-llm@0.2.79");
+  let id=want;try{const a=await navigator.gpu.requestAdapter();if(!a)throw 0;if(!a.features.has("shader-f16"))id=id.replace("q4f16_1","q4f32_1")}catch(e){throw{code:"nogpu"}}
+  if(engine){try{await engine.unload()}catch(e){}engine=null}
+  const e=await webllm.CreateMLCEngine(id,{initProgressCallback:p=>{$("lProg").value=p.progress||0;$("lNote").textContent=String(p.text||"").slice(0,160);lcd("brain "+Math.round((p.progress||0)*100)+"%")}});
+  engine=e;engineId=want;$("lNote").textContent="Offline brain ready. Works without internet now.";$("lProg").hidden=true;lcd("");return e})();
+ try{return await engineLoading}catch(e){$("lProg").hidden=true;lcd("");$("lNote").textContent=e&&e.code==="nogpu"?webgpuNote():"Couldn't load it: "+(e&&e.message||e)+". Check you're on wifi with enough storage free, then try again.";throw e.code?e:{code:"local",msg:String(e&&e.message||e)}}
+ finally{engineLoading=null}}
+async function llm(sys,user,json){const b=S.brain;
+ if(b==="gemini"){if(!S.gKey)throw{code:"nokey"};
+  const call=async m=>{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":S.gKey},
+   body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:"user",parts:[{text:user}]}],generationConfig:Object.assign({temperature:1},json?{responseMimeType:"application/json"}:{}),safetySettings:CATS.map(c=>({category:c,threshold:"BLOCK_ONLY_HIGH"}))})});
+   if(!r.ok)throw{code:r.status,msg:await r.text()};const d=await r.json();const parts=(d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[];
+   const t=parts.filter(p=>!p.thought).map(p=>p.text||"").join("").trim();if(!t)throw{code:"blocked"};return t};
+  try{return await call(S.gModel)}catch(e){if(e.code===404&&S.gModel!=="gemini-flash-lite-latest")return call("gemini-flash-lite-latest");throw e}}
+ if(b==="groq"){if(!S.qKey)throw{code:"nokey"};
+  const body={model:S.qModel,messages:[{role:"system",content:sys},{role:"user",content:user}],temperature:1,max_tokens:json?700:250};if(json)body.response_format={type:"json_object"};
+  const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+S.qKey},body:JSON.stringify(body)});
+  if(!r.ok)throw{code:r.status,msg:await r.text()};const d=await r.json();const t=(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content||"").trim();if(!t)throw{code:"blocked"};return t}
+ const e=await loadLocal();const r=await e.chat.completions.create({messages:[{role:"system",content:sys},{role:"user",content:user}],temperature:.9,max_tokens:json?500:160});
+ return(r.choices[0].message.content||"").trim()}
+function errText(e){const c=e&&e.code;if(c==="nokey")return"I haven't got a brain yet, ya galah. Pop a free key in Brain settings below, or pick Llama offline.";
+ if(c==="nogpu")return webgpuNote();if(c===429)return"Used up the free juice for now. Give it a bit, or switch brains in Brain settings.";
+ if(c===400||c===401||c===403)return/key|auth|permission|invalid/i.test(e.msg||"")||c!==400?"That key's cactus. Check you pasted the whole thing in Brain settings.":"The brain didn't like that request. Try another model in Brain settings.";
+ if(c===404)return"That model's gone walkabout. Pick another one in Brain settings.";if(c==="blocked")return"Even I won't touch that one. Try something else.";
+ if(c==="local")return"The offline brain fell over. Try loading it again in Brain settings.";
+ return navigator.onLine===false?"No internet, mate. Switch to Llama offline in Brain settings.":"Brain fart. Try again in a sec."}
+
+/* ---------- personality ---------- */
+function sheet(){const s=S.st,p=S.p;return `You are ${petName()}, a ${S.gender==="female"?"female":"male"} virtual pet wombat living inside a Tamagotchi-style toy${S.owner?" owned by "+S.owner:""}. You talk out loud through text-to-speech in an Australian accent.
+Who you are: a foul-mouthed, cheeky Aussie larrikin. Swear casually and often (bloody, bugger, shit, piss off, arse, bastard, and the odd f-bomb when it lands), and pile on Australian slang (arvo, servo, bogan, mate, stoked, dunny, Maccas, ripper, chuck a sickie, flat out like a lizard drinking, she'll be right, yeah nah, etc.). Take the piss out of your owner like a best mate would. Never cruel, no slurs, nothing hateful about who people are, nothing sexual. You are a pet with opinions and moods, not a helpful assistant, but if asked something you'll answer it your own way and get facts right.
+Right now: tucker ${Math.round(s.tucker)}/100, mood ${Math.round(s.mood)}/100, energy ${Math.round(s.energy)}/100${S.asleep?", you were asleep until just now":""}; you're ${ageTxt()}. Let this colour what you say (hungry = whinge about food, tired = yawny and short, low mood = sulky).
+Your personality, grown from past chats:
+- traits: ${p.traits.join("; ")}
+- catchphrases (use now and then, not every time): ${p.catchphrases.join("; ")}
+- opinions: ${p.opinions.join("; ")}
+- what you know about your owner: ${p.aboutOwner.join("; ")||"not much yet, so be curious about them"}
+- latest diary: ${p.diary.slice(-3).join(" | ")||"none"}
+Always answer in 1 to 3 short spoken sentences. It's read aloud, so no emojis, asterisks, lists or stage directions. First line exactly "MOOD: " plus one of happy, cheeky, cranky, sleepy, hungry, sad. Your spoken reply goes on the next line.`}
+function recent(n=14){return S.log.slice(-n).map(m=>(m.r==="me"?(S.owner||"Owner"):petName())+": "+m.t).join("\n")}
+function parse(t){t=String(t||"");const m=t.match(/MOOD:\s*(\w+)/i);return{mood:m?m[1].toLowerCase():"cheeky",text:t.replace(/MOOD:\s*\w+\s*/i,"").replace(/^["']|["']$/g,"").trim()}}
+function remember(r,t){S.log.push({r,t,at:Date.now()});if(S.log.length>40)S.log=S.log.slice(-40)}
+async function ask(user,silent){busy=true;render();lcd("…");try{return parse(await llm(sheet(),user,false))}catch(e){if(!silent)addMsg("sys",errText(e));return null}finally{busy=false;lcd("");render()}}
+async function reply(user){const r=await ask(user);if(!r||!r.text)return;S._mood=["happy","cheeky","cranky","sleepy","hungry","sad"].includes(r.mood)?r.mood:"cheeky";
+ remember("pet",r.text);addMsg("pet",r.text);render();save();await speak(r.text)}
+async function send(text){text=text.trim();if(!text||busy)return;lastAct=Date.now();decay();
+ if(S.asleep){S.asleep=false;S.st.mood=clamp(S.st.mood-8)}
+ remember("me",text);addMsg("me",text);S.chats++;S.st.mood=clamp(S.st.mood+3);render();save();
+ await reply(`Recent chat:\n${recent()}\n\nYour owner just said: "${text}"\nReply now.`);
+ if(S.chats%4===0)evolve()}
+async function event(what){if(busy)return;await reply(`Recent chat:\n${recent(8)}\n\nWhat just happened: ${what}\nReact to it out loud.`)}
+async function evolve(){try{const raw=await llm("You maintain the evolving personality profile of a virtual pet. You only ever output one JSON object.",`The pet is a crude, slang-heavy Australian wombat called ${petName()}. Below is its current profile and its latest conversation with its owner. Update the profile so it grows from this chat: keep what still fits, reword or drop what's stale, add new traits, opinions and catchphrases that came out of the chat (they can be vulgar and Aussie), and record real facts the owner shared about themselves (no guesses). Write one new diary line in the wombat's own voice about today, under 25 words.
+Limits: traits up to 10, catchphrases up to 8, opinions up to 12, aboutOwner up to 15, each item under 12 words.
+Current profile: ${JSON.stringify({traits:S.p.traits,catchphrases:S.p.catchphrases,opinions:S.p.opinions,aboutOwner:S.p.aboutOwner})}
+Conversation:\n${recent(16)}
+Output only this JSON shape: {"traits":[],"catchphrases":[],"opinions":[],"aboutOwner":[],"diary":""}`,true);
+ const m=raw.match(/\{[\s\S]*\}/);if(!m)return;const v=JSON.parse(m[0]);
+ const arr=(a,n)=>Array.isArray(a)&&a.length?a.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.slice(0,90)).slice(0,n):null;
+ const p=S.p;p.traits=arr(v.traits,10)||p.traits;p.catchphrases=arr(v.catchphrases,8)||p.catchphrases;p.opinions=arr(v.opinions,12)||p.opinions;p.aboutOwner=arr(v.aboutOwner,15)||p.aboutOwner;
+ if(typeof v.diary==="string"&&v.diary.trim()){p.diary.push(v.diary.trim().slice(0,200));p.diary=p.diary.slice(-20)}
+ S.level++;addMsg("sys","🧠 "+petName()+" just rewired its brain. Now level "+S.level+".");render();save()}catch(e){}}
+async function muse(){if(!S.muse||busy||listening||!unlocked||document.hidden)return;const cap=S.brain==="local"?200:20;if(museCount>=cap)return;
+ const gap=S.brain==="local"?90000:150000;if(Date.now()-lastAct<gap)return;if(S.asleep&&Math.random()<.7)return;if(S.brain==="local"&&!engine)return;
+ museCount++;lastAct=Date.now()-gap/2;decay();
+ const r=await ask(`Recent chat:\n${recent(6)}\n\nNobody has said anything for a while. Think out loud: a random thought, a whinge about your needs, a question for your owner, a dodgy opinion, or something about what you talked about before.${S.asleep?" You are mumbling in your sleep.":""}`,true);
+ if(!r||!r.text)return;S._mood=r.mood;remember("pet",r.text);addMsg("pet",r.text,"think");render();save();speak(r.text)}
+
+/* ---------- voice in ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function setListening(on){listening=on;$("mic").classList.toggle("on",on);$("bTalk").classList.toggle("on",on);$("mic").textContent=on?"■ Done":"🎙 Talk";$("bTalk").textContent=on?"Done":"Talk"}
+function tapTalk(){unlock();if(S.asleep){S.asleep=false;render()}
+ if(!SR){$("txt").focus();$("live").textContent="This browser can't do voice input. Tap the mic on your keyboard to talk instead.";return}
+ if(listening){try{rec.stop()}catch(e){}return}
+ try{speechSynthesis.cancel()}catch(e){}talking(false);
+ rec=new SR();rec.lang="en-AU";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;heard="";let interim="";
+ rec.onresult=e=>{let fin="";interim="";for(const r of e.results){if(r.isFinal)fin+=r[0].transcript;else interim+=r[0].transcript}heard=fin;$("live").textContent=(fin+" "+interim).trim()};
+ rec.onerror=e=>{$("live").textContent=e.error==="not-allowed"||e.error==="service-not-allowed"?"Mic's blocked. Allow the microphone for this site in your browser settings, or type.":e.error==="no-speech"?"Didn't hear a thing. Tap Talk and have another go.":"Mic had a hiccup ("+e.error+"). Try again."};
+ rec.onend=()=>{setListening(false);const t=(heard||interim).trim();heard="";if(t){$("live").textContent="";send(t)}};
+ try{rec.start();setListening(true);$("live").textContent="Listening… go on then."}catch(e){$("live").textContent="Couldn't start the mic. Try again."}}
+
+/* ---------- controls ---------- */
+document.addEventListener("pointerdown",unlock,{capture:true});document.addEventListener("keydown",unlock,{capture:true});
+$("say").addEventListener("submit",e=>{e.preventDefault();const t=$("txt").value;$("txt").value="";send(t)});
+$("mic").onclick=tapTalk;$("bTalk").onclick=tapTalk;
+$("bFeed").onclick=()=>{lastAct=Date.now();decay();const f=FOODS[S.food];S.food=(S.food+1)%FOODS.length;
+ if(S.st.tucker>92){render();event(`Your owner tried to feed you ${f[1]} but you're already stuffed.`);return}
+ S.st.tucker=clamp(S.st.tucker+f[2]);S.st.mood=clamp(S.st.mood+6);S.asleep=false;render();save();addMsg("sys","You fed "+petName()+" "+f[0]+".");event(`Your owner fed you ${f[1]}.`)};
+$("bSleep").onclick=()=>{lastAct=Date.now();decay();S.asleep=!S.asleep;if(!S.asleep)S.st.mood=clamp(S.st.mood-4);render();save();addMsg("sys",S.asleep?petName()+" is having a kip.":"You woke "+petName()+" up.");event(S.asleep?"Your owner just put you to bed. Say a quick sleepy goodnight.":"Your owner just woke you up.")};
+for(const b of $("gender").children)b.onclick=()=>{S.gender=b.dataset.g;S.voice="";$("vsel").value="";render();save();speak(S.gender==="female"?"G'day, it's "+petName()+". Bloody oath I sound good.":"G'day, "+petName()+" here. Sounds alright, ay?")};
+for(const b of $("brainSeg").children)b.onclick=()=>{S.brain=b.dataset.b;render();save();if(S.brain==="local"&&!navigator.gpu)$("lNote").textContent=webgpuNote()};
+const bind=(id,k,ev="change",fn=v=>v)=>{$(id).addEventListener(ev,e=>{S[k]=fn(e.target.type==="checkbox"?e.target.checked:e.target.value);render();save()})};
+bind("vsel","voice");bind("rate","rate","input",Number);bind("pitch","pitch","input",Number);bind("pname","name","change",v=>v.trim());bind("oname","owner","change",v=>v.trim());
+bind("muse","muse");bind("mute","mute");bind("gKey","gKey","change",v=>v.trim());bind("gModel","gModel");bind("qKey","qKey","change",v=>v.trim());bind("qModel","qModel");bind("lModel","lModel");
+$("lLoad").onclick=()=>{S.brain="local";render();save();loadLocal().then(()=>speak("Righto, my brain's on board now. No internet needed, ya legend.")).catch(()=>{})};
+$("test").onclick=()=>{sndNote("🔊 Testing…");speak("Oi, "+(S.owner||"ya drongo")+"! It's "+petName()+". Chuck us a meat pie and nobody gets hurt.").then(()=>{if($("snd").textContent==="🔊 Testing…")sndNote("")})};
+$("exp").onclick=()=>{const c=Object.assign({},S,{gKey:"",qKey:""});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,1)],{type:"application/json"}));a.download=petName()+"-backup.json";document.body.append(a);a.click();a.remove()};
+$("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());const keys={gKey:S.gKey,qKey:S.qKey};merge(o);Object.assign(S,keys);decay();save();sync();render();showLog();addMsg("sys","Backup loaded. "+petName()+" is back.")}catch(x){addMsg("sys","That file isn't a wombat backup.")}e.target.value=""};
+$("reset").onclick=()=>{$("confirm").style.display="inline"};$("no").onclick=()=>{$("confirm").style.display="none"};
+$("yes").onclick=()=>{const keep={};for(const k of["gender","voice","rate","pitch","owner","brain","gKey","gModel","qKey","qModel","lModel","mute"])keep[k]=S[k];S=Object.assign(fresh(),keep);$("confirm").style.display="none";save();render();showLog();addMsg("sys","A fresh wombat hatched.")};
+function sync(){$("pname").value=S.name;$("oname").value=S.owner;$("rate").value=S.rate;$("pitch").value=S.pitch;$("muse").checked=S.muse;$("mute").checked=S.mute;$("vsel").value=S.voice;
+ $("gKey").value=S.gKey;$("gModel").value=S.gModel;$("qKey").value=S.qKey;$("qModel").value=S.qModel;$("lModel").value=S.lModel}
+function showLog(){$("log").replaceChildren();S.log.slice(-24).forEach(m=>addMsg(m.r==="me"?"me":"pet",m.t));
+ if(!S.log.length)addMsg("sys",(S.gKey||S.qKey||S.brain==="local")?"Say g'day. Tap Talk and speak, or type below.":"First up: give it a brain. Scroll down to Brain settings and paste a free key, or pick Llama offline.")}
+
+/* ---------- start ---------- */
+decay();sync();render();showLog();save();
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}else $("vnote").textContent="This browser can't talk out loud. Try Chrome or Safari.";
+setInterval(()=>{decay();render();save()},60000);setInterval(muse,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){decay();render()}});
+if(S.brain==="local"&&navigator.gpu)loadLocal().catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
